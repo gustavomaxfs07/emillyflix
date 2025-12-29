@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>EmillyFlix</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+    font-family:Arial,sans-serif;
+    background:linear-gradient(135deg,#1a0d1f,#2d1b3d);
+    color:#fff;
+}
+
+header{
+    padding:20px 50px;
+    background:rgba(0,0,0,.6);
+    border-bottom:2px solid #ff69b4;
+}
+
+.logo{
+    font-size:36px;
+    font-weight:bold;
+    background:linear-gradient(45deg,#ff69b4,#ff1493,#ffb6c1);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.hero{
+    padding:50px;
+    text-align:center;
+}
+
+.hero h1{
+    font-size:42px;
+    color:#ffb6c1;
+}
+
+.category{
+    padding:40px 50px;
+}
+
+.category h2{
+    color:#ff69b4;
+    margin-bottom:30px;
+    border-left:4px solid #ff1493;
+    padding-left:15px;
+}
+
+.movies-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+    gap:25px;
+}
+
+.movie-card{
+    position:relative;
+    border-radius:12px;
+    overflow:hidden;
+    aspect-ratio:2/3;
+    transition:.3s;
+    box-shadow:0 5px 20px rgba(0,0,0,.4);
+}
+
+.movie-card img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.movie-card:hover{
+    transform:scale(1.05);
+    box-shadow:0 10px 40px rgba(255,105,180,.6);
+}
+
+.movie-info{
+    position:absolute;
+    inset:0;
+    background:rgba(0,0,0,.6);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    opacity:0;
+    transition:.3s;
+}
+
+.movie-card:hover .movie-info{
+    opacity:1;
+}
+
+.play-button{
+    font-size:42px;
+    color:#ff69b4;
+}
+
+.movie-title{
+    margin-top:10px;
+    text-align:center;
+    font-size:14px;
+}
+
+footer{
+    padding:30px;
+    text-align:center;
+    background:#000;
+    color:#ffb6c1;
+    margin-top:50px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">EmillyFlix</div>
+</header>
+
+<section class="hero">
+    <h1>✨ Bem-vinda ao EmillyFlix ✨</h1>
+</section>
+
+<section class="category">
+<h2>🎬 Catálogo</h2>
+<div class="movies-grid" id="moviesGrid"></div>
+</section>
+
+<footer>
+    EmillyFlix © 2025
+</footer>
+
+<script>
+const IMAGE_BASE = "https://image.tmdb.org/t/p/w500";
+
+const movies = [
+    // Filmes já existentes
+    { title:"Titanic", poster:"https://image.tmdb.org/t/p/w500/9xjZS2rlVxm8SFx8kPC3aIGCOYQ.jpg", link:"https://www.imdb.com/title/tt0120338/" },
+    { title:"Forrest Gump", poster:"https://image.tmdb.org/t/p/w500/arw2vcBveWOVZr6pxd9XTd1TdQa.jpg", link:"https://www.imdb.com/title/tt0109830/" },
+    { title:"Gladiador", poster:"https://image.tmdb.org/t/p/w500/ehGpN04mLJIrSnxcZBMvHeG0eDc.jpg", link:"https://www.imdb.com/title/tt0172495/" },
+    { title:"O Senhor dos Anéis: A Sociedade do Anel", poster:"https://image.tmdb.org/t/p/w500/6oom5QYQ2yQTMJIbnvbkBL9cHo6.jpg", link:"https://www.imdb.com/title/tt0120737/" },
+    { title:"Orgulho e Preconceito", poster:"https://image.tmdb.org/t/p/w500/sGjIvtVvF1Zq6k1UJtG8ZqP9jKs.jpg", link:"https://www.imdb.com/title/tt0414387/" },
+    { title:"Diário de uma Paixão", poster:"https://image.tmdb.org/t/p/w500/rNzQyW4f8B8cQeg7Dgj3n6q6x6n.jpg", link:"https://www.imdb.com/title/tt0332280/" },
+    { title:"Cisne Negro", poster:"https://image.tmdb.org/t/p/w500/d6S6XG0h3ZJ9x4Vn7pV0E9iX6M0.jpg", link:"https://www.imdb.com/title/tt0947798/" },
+    { title:"O Iluminado", poster:"https://image.tmdb.org/t/p/w500/b6ko0IKC8MdYBBPkkA1aBPLe2yz.jpg", link:"https://www.imdb.com/title/tt0081505/" },
+    
+    // Novos filmes
+    { title:"500 dias com ela", poster:"https://image.tmdb.org/t/p/w500/f9mbM0YMLpYemcWx6o2WeiYQLDP.jpg", link:"https://www.imdb.com/title/tt1022603/" },
+    { title:"A 5 passos de você", poster:"https://image.tmdb.org/t/p/w500/kreTuJBkUjVWePRfhHZuYfhNE1T.jpg", link:"https://www.imdb.com/title/tt6472976/" },
+    { title:"A Outra", poster:"https://image.tmdb.org/t/p/w500/ib3J0Y1HZ57aQ0BlOAHS1knPKns.jpg", link:"https://www.imdb.com/title/tt2203939/" },
+    { title:"A Favorita", poster:"https://image.tmdb.org/t/p/w500/cwBq0onfmeilU5xgqNNjJAMPfpw.jpg", link:"https://www.imdb.com/title/tt5083738/" },
+    { title:"As Vantagens de Ser Invisível", poster:"https://image.tmdb.org/t/p/w500/aKCvdFFF5n80P2VdS7d8YBwbCjh.jpg", link:"https://www.imdb.com/title/tt1659337/" },
+    { title:"A Lenda dos Guardiões", poster:"https://image.tmdb.org/t/p/w500/ht8Uv9QPjB6NUGp3cDeS2F7P7Tc.jpg", link:"https://www.imdb.com/title/tt1219342/" },
+    { title:"A Lenda do Cavaleiro sem Cabeça", poster:"https://image.tmdb.org/t/p/w500/5gT8c0a0ygwNQ8Z7rJ2PlXJfWLT.jpg", link:"https://www.imdb.com/title/tt0162661/" },
+    { title:"A Letra Escarlate", poster:"https://image.tmdb.org/t/p/w500/7nR8FXlmrqPwqsqc3P8LVCgCvmn.jpg", link:"https://www.imdb.com/title/tt0114345/" },
+    { title:"As patricinhas de Beverly Hills", poster:"https://image.tmdb.org/t/p/w500/8oj9PhP32D6wrh09kZfRvww7bgY.jpg", link:"https://www.imdb.com/title/tt0112697/" },
+    { title:"Avatar", poster:"https://image.tmdb.org/t/p/w500/kyeqWdyUXW608qlYkRqosgbbJyK.jpg", link:"https://www.imdb.com/title/tt0499549/" },
+    { title:"As aventuras de pi", poster:"https://image.tmdb.org/t/p/w500/t5wy7CsK5q0fR6jLRPwPzRhuzLK.jpg", link:"https://www.imdb.com/title/tt0454876/" },
+    { title:"A Nova onda do Imperador", poster:"https://image.tmdb.org/t/p/w500/wwEw8hpEHBcmRPZpqNdZ6lm7u2F.jpg", link:"https://www.imdb.com/title/tt0120917/" },
+    { title:"Alice no País das Maravilhas", poster:"https://image.tmdb.org/t/p/w500/7NP7hCIhx0iwFSxwGJE7d8S2JE6.jpg", link:"https://www.imdb.com/title/tt1014759/" },
+    { title:"Alexandre o Grande", poster:"https://image.tmdb.org/t/p/w500/wjJQZGj0NyfhQxPyjTYEWjW26Vp.jpg", link:"https://www.imdb.com/title/tt0346491/" },
+    { title:"Adoráveis Mulheres", poster:"https://image.tmdb.org/t/p/w500/mSmiB8XjUnR1GSIljuCPGsk0cwX.jpg", link:"https://www.imdb.com/title/tt3281548/" },
+    { title:"Armageddon", poster:"https://image.tmdb.org/t/p/w500/eTM3qtGhDU8cvjpoa6KEt5E2auU.jpg", link:"https://www.imdb.com/title/tt0120591/" },
+    { title:"Amor e Outras Drogas", poster:"https://image.tmdb.org/t/p/w500/19lBW35xZLpTUDkDxUZ2k8dXCW9.jpg", link:"https://www.imdb.com/title/tt0808357/" },
+    { title:"A Pequena Sereia", poster:"https://image.tmdb.org/t/p/w500/xQ6GijOFnxgxM6MOUI8MDYVGSiy.jpg", link:"https://www.imdb.com/title/tt5971474/" },
+    { title:"Abracadabra", poster:"https://image.tmdb.org/t/p/w500/u3wT0hPTlQn0TjWk74ucZ6oZfLV.jpg", link:"https://www.imdb.com/title/tt0107688/" },
+    { title:"A volta da Lagoa Azul", poster:"https://image.tmdb.org/t/p/w500/qwJFXRt0iy4PEYxzCGvNMpNzQEo.jpg", link:"https://www.imdb.com/title/tt0102317/" },
+    { title:"Beleza Americana", poster:"https://image.tmdb.org/t/p/w500/wby9315QzVKdW9BonAefg8jGTTb.jpg", link:"https://www.imdb.com/title/tt0169547/" },
+    { title:"Bohemia Rhapsody", poster:"https://image.tmdb.org/t/p/w500/lHu1wtNaczFPGFDTrjCSzeLPTKN.jpg", link:"https://www.imdb.com/title/tt1727824/" },
+    { title:"Bastardos Inglórios", poster:"https://image.tmdb.org/t/p/w500/7sfbEnaARXDDhKm0CZ7D7uc2sbo.jpg", link:"https://www.imdb.com/title/tt0361748/" },
+    { title:"Conde de Monte Cristo", poster:"https://image.tmdb.org/t/p/w500/nZyj3dgaXxGi5G3P9pL4O5Sk1UK.jpg", link:"https://www.imdb.com/title/tt0245844/" },
+    { title:"Clube dos Cinco", poster:"https://image.tmdb.org/t/p/w500/xVCJQPk5xYLKcfCEQ06ehGPpRfM.jpg", link:"https://www.imdb.com/title/tt0088847/" },
+    { title:"Código da Vinci", poster:"https://image.tmdb.org/t/p/w500/5lqJx3tyHDCl9eR1aJkHNOeseus.jpg", link:"https://www.imdb.com/title/tt0382625/" },
+    { title:"Corações de Ferro", poster:"https://image.tmdb.org/t/p/w500/rRmx9wY9PBT6qfVVvHg4LKbS1Wm.jpg", link:"https://www.imdb.com/title/tt2713180/" },
+    { title:"Coração de Cavalheiro", poster:"https://image.tmdb.org/t/p/w500/wNrRJq9Ggc5xd9EhA0BLvuL93O8.jpg", link:"https://www.imdb.com/title/tt0183790/" },
+    { title:"Coraline - O Mundo Secreto", poster:"https://image.tmdb.org/t/p/w500/9F3fO7A8TWsbvjVe9E1e4y1nCNz.jpg", link:"https://www.imdb.com/title/tt0327597/" },
+    { title:"Continência ao Amor", poster:"https://image.tmdb.org/t/p/w500/n1sSXKXq8qSa0uTxe7HymqW6fHm.jpg", link:"https://www.imdb.com/title/tt8106534/" },
+    { title:"Constantine", poster:"https://image.tmdb.org/t/p/w500/vPYgvd2MwHlxTamAOjwVQp4qs1W.jpg", link:"https://www.imdb.com/title/tt0360486/" },
+    { title:"Conta Comigo", poster:"https://image.tmdb.org/t/p/w500/1q3v5y0X4z4N1fqtWdpNQgRDdq0.jpg", link:"https://www.imdb.com/title/tt0092005/" },
+    { title:"Contatos de 4º grau", poster:"https://image.tmdb.org/t/p/w500/yOF13rKdPDKKrLLEWZYZxHDCbqo.jpg", link:"https://www.imdb.com/title/tt1220617/" },
+    { title:"Conto da princesa Kaguya", poster:"https://image.tmdb.org/t/p/w500/9hJbdkDXqGxqx4rkdKgFCRXqDK5.jpg", link:"https://www.imdb.com/title/tt2576852/" },
+    { title:"Como perder um homem em 10 dias", poster:"https://image.tmdb.org/t/p/w500/w7cUnzWFgBPpDFKCOMQA7Qz4caz.jpg", link:"https://www.imdb.com/title/tt0251127/" },
+    { title:"Como água para chocolate", poster:"https://image.tmdb.org/t/p/w500/yT4WqwpZtLJ3cFfvPdYYH6Z8bRV.jpg", link:"https://www.imdb.com/title/tt0103868/" },
+    { title:"Cidade dos Anjos", poster:"https://image.tmdb.org/t/p/w500/elZa7u7bkprRi2w6GkHZhRCqHLO.jpg", link:"https://www.imdb.com/title/tt0120632/" },
+    { title:"Corra Lola!", poster:"https://image.tmdb.org/t/p/w500/x4xj3qzkn3lLlwClXgx6IqFcIxD.jpg", link:"https://www.imdb.com/title/tt0130827/" },
+    { title:"De olhos bem fechados", poster:"https://image.tmdb.org/t/p/w500/inO5MKPWXnX7k0RXTXfkETYothM.jpg", link:"https://www.imdb.com/title/tt0120663/" },
+    { title:"Dirty Dancing - Ritmo Quente", poster:"https://image.tmdb.org/t/p/w500/fBx8fKYQMC2gVK1tN2I55THnTL0.jpg", link:"https://www.imdb.com/title/tt0092890/" },
+    { title:"10 coisas que eu odeio em você", poster:"https://image.tmdb.org/t/p/w500/g8fPZgRx07AVLdpwcKf5HEFKy5T.jpg", link:"https://www.imdb.com/title/tt0147800/" },
+    { title:"Donzela", poster:"https://image.tmdb.org/t/p/w500/cB3nxj1YnMnZ9tLmY7MgNg9Nij.jpg", link:"https://www.imdb.com/title/tt28647612/" },
+    { title:"Duna", poster:"https://image.tmdb.org/t/p/w500/d5NXSklXo0qyIYkgV94XAgMIckC.jpg", link:"https://www.imdb.com/title/tt1160419/" },
+    { title:"Duna parte dois", poster:"https://image.tmdb.org/t/p/w500/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg", link:"https://www.imdb.com/title/tt15239678/" },
+    { title:"Doutor Estranho", poster:"https://image.tmdb.org/t/p/w500/4PiiNGXj1KENTmCBHeN6Mskj2Fq.jpg", link:"https://www.imdb.com/title/tt1211837/" },
+    { title:"Entrevista com o vampiro", poster:"https://image.tmdb.org/t/p/w500/4wKFW68B17oynKdM4NDPy7cRXYc.jpg", link:"https://www.imdb.com/title/tt0110148/" },
+    { title:"Efeito Borboleta", poster:"https://image.tmdb.org/t/p/w500/8QcXPIa3RhLEqhvB5ZO1VaKDxSP.jpg", link:"https://www.imdb.com/title/tt0289879/" },
+    { title:"Entre meninos e Lobos", poster:"https://image.tmdb.org/t/p/w500/zXLe5MdKhxV6p2fLpzKqiOJv2s0.jpg", link:"https://www.imdb.com/title/tt2109248/" },
+    { title:"Fabricante de Lágrimas", poster:"https://image.tmdb.org/t/p/w500/rblTDGhHGmYP7VgfPVmJSXMm4k2.jpg", link:"https://www.imdb.com/title/tt22813562/" },
+    { title:"Furiosa", poster:"https://image.tmdb.org/t/p/w500/iADOJ8Zymht2JPMoy3R7xceZprc.jpg", link:"https://www.imdb.com/title/tt12037194/" },
+    { title:"Gatinhas e gatões", poster:"https://image.tmdb.org/t/p/w500/f2wMxNvmqkTRvD1DH52nlAXqGuw.jpg", link:"https://www.imdb.com/title/tt0129387/" },
+    { title:"Garota interrompida", poster:"https://image.tmdb.org/t/p/w500/eqMO9iT8o8oFv1c0HgKx3D0pL54.jpg", link:"https://www.imdb.com/title/tt0172493/" },
+    { title:"Gnomeu e Julieta", poster:"https://image.tmdb.org/t/p/w500/4cDkcm8AYCj9JHg43xcMCBqmOAr.jpg", link:"https://www.imdb.com/title/tt0377981/" },
+    { title:"Guardiões da Galáxia", poster:"https://image.tmdb.org/t/p/w500/r7vmZjiyZw9rpJMQJdXpjgiCOk9.jpg", link:"https://www.imdb.com/title/tt2015381/" },
+    { title:"Happy feet", poster:"https://image.tmdb.org/t/p/w500/zXtSg6dWLq6bYtOkPCclptJboDa.jpg", link:"https://www.imdb.com/title/tt0366548/" },
+    { title:"Happy feet 2", poster:"https://image.tmdb.org/t/p/w500/fEeVxWWLrIbaqZLbKEfcgkdv8UX.jpg", link:"https://www.imdb.com/title/tt1402488/" },
+    { title:"História de um Casamento", poster:"https://image.tmdb.org/t/p/w500/2JRyCKvEXeP0QAOW7JpBuCKhiQr.jpg", link:"https://www.imdb.com/title/tt7653254/" },
+    { title:"Lendas da Paixão", poster:"https://image.tmdb.org/t/p/w500/g9NcHzUtpWaXLRwM9sUUpRJdwBT.jpg", link:"https://www.imdb.com/title/tt0110322/" },
+    { title:"Lagoa Azul", poster:"https://image.tmdb.org/t/p/w500/sLwk4ROvvHfgPFyoJb8PQHOBQkb.jpg", link:"https://www.imdb.com/title/tt0080453/" },
+    { title:"Joana Darc", poster:"https://image.tmdb.org/t/p/w500/3cT0HLfeMGnDtEOYiQVK1aOuTLr.jpg", link:"https://www.imdb.com/title/tt0151137/" },
+    { title:"Jerry Maguire - A grande virada", poster:"https://image.tmdb.org/t/p/w500/nRB7LFeRkh0qJSDt0YBxddAKBBJ.jpg", link:"https://www.imdb.com/title/tt0116695/" },
+    { title:"Jane Eyre", poster:"https://image.tmdb.org/t/p/w500/mFpxDq50j8JwvVFXZy1BxhVnL3D.jpg", link:"https://www.imdb.com/title/tt1229822/" },
+    { title:"João e Maria caçadores de bruxa", poster:"https://image.tmdb.org/t/p/w500/iU6cVCHzcoKCiRyuHrqrNrjH2LW.jpg", link:"https://www.imdb.com/title/tt1428538/" },
+    { title:"Hércules", poster:"https://image.tmdb.org/t/p/w500/2e6JCNBsJUjxxx8WqR1J2WCTaZh.jpg", link:"https://www.imdb.com/title/tt0119282/" },
+    { title:"Meu Primeiro Amor", poster:"https://image.tmdb.org/t/p/w500/5r2nWx0Y4nYa7aU8j8sXwVk6SqS.jpg", link:"https://www.imdb.com/title/tt0102694/" },
+    { title:"Memórias de Uma Gueixa", poster:"https://image.tmdb.org/t/p/w500/iFG8NFVdiivK6iwIBPWCdxueLY2.jpg", link:"https://www.imdb.com/title/tt0397535/" },
+    { title:"Matrix", poster:"https://image.tmdb.org/t/p/w500/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg", link:"https://www.imdb.com/title/tt0133093/" },
+    { title:"Monstros SA", poster:"https://image.tmdb.org/t/p/w500/wFSpyMsp7H0ttERbxY7Trlv8xry.jpg", link:"https://www.imdb.com/title/tt0198781/" },
+    { title:"Moulin Rouge", poster:"https://image.tmdb.org/t/p/w500/2pSJ4qzDBEOVOQh3vKH8lVOQdWR.jpg", link:"https://www.imdb.com/title/tt0203009/" },
+    { title:"Marte precisa de Mães", poster:"https://image.tmdb.org/t/p/w500/v7qUaFLrtjXWdLhrvs5pIVV42Nf.jpg", link:"https://www.imdb.com/title/tt1305591/" },
+    { title:"Maria Antonietta", poster:"https://image.tmdb.org/t/p/w500/vU2T4UtG03jKYgXNg3xfOPB67gY.jpg", link:"https://www.imdb.com/title/tt0422720/" },
+    { title:"Mad Max", poster:"https://image.tmdb.org/t/p/w500/hEpWvX6Bp79eLxY1kX5ZZJcme5U.jpg", link:"https://www.imdb.com/title/tt1392190/" },
+    { title:"Mulan", poster:"https://image.tmdb.org/t/p/w500/w6n1pu9thpCVHILejsuhKf3tNCV.jpg", link:"https://www.imdb.com/title/tt4566758/" },
+    { title:"Noé", poster:"https://image.tmdb.org/t/p/w500/mLbJGQ6R1wYmshxu3NrqNHvyG9Q.jpg", link:"https://www.imdb.com/title/tt1959490/" },
+    { title:"Nárnia 1", poster:"https://image.tmdb.org/t/p/w500/iREd0rNCjYdf5Ar0vfaW32yrkm.jpg", link:"https://www.imdb.com/title/tt0363771/" },
+    { title:"O Curioso Caso de Benjamin Button", poster:"https://image.tmdb.org/t/p/w500/26wEWZYt6yJkwRVkjcbwJEFh9IS.jpg", link:"https://www.imdb.com/title/tt0421715/" },
+    { title:"O Regresso", poster:"https://image.tmdb.org/t/p/w500/tSaBkriE7TpbjFoQUFXuikoz0dF.jpg", link:"https://www.imdb.com/title/tt1663202/" },
+    { title:"O Sexto Sentido", poster:"https://image.tmdb.org/t/p/w500/fIssD3w3SvIhPPmVo4WMgZDVLID.jpg", link:"https://www.imdb.com/title/tt0167404/" },
+    { title:"Ophelia", poster:"https://image.tmdb.org/t/p/w500/r1SHd4aJEXzHWhayWfG7OQ00cLm.jpg", link:"https://www.imdb.com/title/tt5690810/" },
+    { title:"O Lobo de Wall Street", poster:"https://image.tmdb.org/t/p/w500/pWHf4khOloNVfzhIgH7f2Hk0VTN.jpg", link:"https://www.imdb.com/title/tt0993846/" },
+    { title:"O Último Samurai", poster:"https://image.tmdb.org/t/p/w500/lsasOSgYI85EHygtT5Se3Yhkl1c.jpg", link:"https://www.imdb.com/title/tt0325710/" },
+    { title:"O Rei", poster:"https://image.tmdb.org/t/p/w500/k8d9gvW9wfUNrfaswGLbjgEi0mg.jpg", link:"https://www.imdb.com/title/tt7984766/" },
+    { title:"Operação Cupido", poster:"https://image.tmdb.org/t/p/w500/dS18zUDMzvezRa97gP6zwxPp7nv.jpg", link:"https://www.imdb.com/title/tt0120783/" },
+    { title:"O Príncipe do Egito", poster:"https://image.tmdb.org/t/p/w500/2xUjYYhT8072rMge2nTJpJhHima.jpg", link:"https://www.imdb.com/title/tt0120794/" },
+    { title:"Onze homens e um segredo", poster:"https://image.tmdb.org/t/p/w500/8aVdndMZwZUw8eSbHSv3lPbL4B5.jpg", link:"https://www.imdb.com/title/tt0240772/" },
+    { title:"Premonição 1", poster:"https://image.tmdb.org/t/p/w500/cR6yqvazPcKkPRc9AYLb79sLj5l.jpg", link:"https://www.imdb.com/title/tt0195714/" },
+    { title:"Premonição 2", poster:"https://image.tmdb.org/t/p/w500/jCGWklhZGhYTWfcRZCW6BKTZrVs.jpg", link:"https://www.imdb.com/title/tt0309593/" },
+    { title:"Premonição 3", poster:"https://image.tmdb.org/t/p/w500/aLJvqKMkfcaECJiEsKCbqq0UuLp.jpg", link:"https://www.imdb.com/title/tt0414982/" },
+    { title:"Premonição 4", poster:"https://image.tmdb.org/t/p/w500/3NxMWlPsGrM6Lsd0B7m3Qmg8m1y.jpg", link:"https://www.imdb.com/title/tt1144884/" },
+    { title:"Prenda me se for capaz", poster:"https://image.tmdb.org/t/p/w500/ctjEj2xM32OvBXCq8zAdK3ZrsAj.jpg", link:"https://www.imdb.com/title/tt0264464/" },
+    { title:"Piratas do Caribe", poster:"https://image.tmdb.org/t/p/w500/wOLFz9vCo4LMQ6Hbkk0Hs3SrqyP.jpg", link:"https://www.imdb.com/title/tt0325980/" },
+    { title:"Pecado Original", poster:"https://image.tmdb.org/t/p/w500/7jyogNt8bMt8AKq0j76JqlAWz8Q.jpg", link:"https://www.imdb.com/title/tt0218922/" },
+    { title:"Pearl Harbor", poster:"https://image.tmdb.org/t/p/w500/kH3VyWf0HqwyJHd5X2Zzd0IjAqJ.jpg", link:"https://www.imdb.com/title/tt0213149/" },
+    { title:"Ponyo", poster:"https://image.tmdb.org/t/p/w500/4DzRrwB9eXAgqDSL5P8Wy13m1f3.jpg", link:"https://www.imdb.com/title/tt0876563/" },
+    { title:"Pobres criaturas", poster:"https://image.tmdb.org/t/p/w500/kCGlIMHnOm8JPXq3rXM6c5wMxcT.jpg", link:"https://www.imdb.com/title/tt14230458/" },
+    { title:"Quero Você", poster:"https://image.tmdb.org/t/p/w500/uHU1KxB5nW9P8F2M9xTrNZiR1d0.jpg", link:"https://www.imdb.com/title/tt0758758/" },
+    { title:"Rei Leão", poster:"/2bXbqYdUdNVa8VIWXVfclP2ICtT.jpg", link:"https://www.imdb.com/title/tt6105098/" },
+    { title:"Rapunzel", poster:"/ym7Kst6a4uodryxqbGOxmewF235.jpg", link:"https://www.imdb.com/title/tt0398286/" },
+    { title:"Shakespeare apaixonado", poster:"/kBZVJFdCxNDJ2Orf8qKFqMLgf0E.jpg", link:"https://www.imdb.com/title/tt0138097/" },
+    { title:"Sweeney Todd: O Barbeiro Demoníaco da Rua Fleet", poster:"/8IKkv6THjp0b9tLcXbM9Vldl7GF.jpg", link:"https://www.imdb.com/title/tt0408236/" },
+    { title:"Sete anos no Tibet", poster:"/7iu06WkiUvJfeLNKaEMfIGtLdZO.jpg", link:"https://www.imdb.com/title/tt0120102/" },
+    { title:"Sr e Sra Smith", poster:"/wzIO3ytxeSNt1wRpXLIdkNbGoDm.jpg", link:"https://www.imdb.com/title/tt0356910/" },
+    { title:"Senhor dos Anéis 2", poster:"/5VTN0pR8gcqV3EPUHHfMGnJYN9L.jpg", link:"https://www.imdb.com/title/tt0167261/" },
+    { title:"Senhor dos Anéis 3", poster:"/rCzpDGLbOoPwLjy3OAm5NUPOTrC.jpg", link:"https://www.imdb.com/title/tt0167260/" },
+    { title:"Sexto Sentido", poster:"/fIssD3w3SvIhPPmVo4WMgZDVLID.jpg", link:"https://www.imdb.com/title/tt0167404/" },
+    { title:"Tróia", poster:"/edMlij7nw2NMla32xskDnzMCFBM.jpg", link:"https://www.imdb.com/title/tt0332452/" },
+    { title:"Te Amarei para Sempre", poster:"/bSbEJCFNFTBfKzVgEuG8aP6sRdb.jpg", link:"https://www.imdb.com/title/tt1638002/" },
+    { title:"Uma Linda Mulher", poster:"/o0s4XnT0hW18d6OQPjD9YAKQIrX.jpg", link:"https://www.imdb.com/title/tt0100405/" },
+    { title:"Um Olhar do Paraíso", poster:"/5OqLoNJe0AhJgjeCRs7hh3VuLlj.jpg", link:"https://www.imdb.com/title/tt0380510/" },
+    { title:"Um lugar chamado Nothing Hill", poster:"/uBdpPCz3XqtZvN9lvJ2TDIslrEn.jpg", link:"https://www.imdb.com/title/tt0125439/" },
+    { title:"Um Dia", poster:"/rJMQbH6DjlBrAY1kZ1gQMD0rQRQ.jpg", link:"https://www.imdb.com/title/tt1563738/" },
+    { title:"Vivendo a vida adoidado", poster:"/5L3g6E0bqMDtWyYDzwcRkAoQH80.jpg", link:"https://www.imdb.com/title/tt0104348/" }
+];
+
+const grid = document.getElementById("moviesGrid");
+
+movies.forEach(movie=>{
+    const a = document.createElement("a");
+    a.href = movie.link;
+    a.target = "_blank";
+    a.className = "movie-card";
+
+    a.innerHTML = `
+        <img src="${IMAGE_BASE + movie.poster}" alt="${movie.title}">
+        <div class="movie-info">
+            <div class="play-button">▶</div>
+            <div class="movie-title">${movie.title}</div>
+        </div>
+    `;
+
+    grid.appendChild(a);
+});
+</script>
+
+</body>
+</html>
